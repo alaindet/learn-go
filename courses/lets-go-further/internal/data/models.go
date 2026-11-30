@@ -1,6 +1,7 @@
 package data
 
 import (
+	"app/internal/data/movie"
 	"database/sql"
 	"errors"
 )
@@ -10,11 +11,11 @@ var (
 )
 
 type Models struct {
-	Movies MovieModel
+	Movies movie.Model
 }
 
 func NewModels(db *sql.DB) Models {
 	return Models{
-		Movies: MovieModel{DB: db},
+		Movies: movie.Model{DB: db},
 	}
 }

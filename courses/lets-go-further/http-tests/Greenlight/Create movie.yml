@@ -1,0 +1,25 @@
+info:
+  name: Create movie
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:4000/v1/movies
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Some movie",
+        "year": 2026,
+        "runtime": "124 mins",
+        "genres": ["comedy", "horror"]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
