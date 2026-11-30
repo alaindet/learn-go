@@ -42,7 +42,8 @@ func handleCreateMovie(app *application) http.Handler {
 		}
 
 		createdDto := map[string]any{
-			"movie": createdMovie,
+			"message": "Movie created",
+			"movie":   createdMovie,
 		}
 
 		headers := make(http.Header)

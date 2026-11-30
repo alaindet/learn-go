@@ -1,8 +1,8 @@
 package main
 
 import (
+	"errors"
 	"net/http"
-	"time"
 
 	"app/internal/data/movie"
 	"app/internal/helpers"
@@ -20,17 +20,19 @@ func handleGetMovie(app *application) http.Handler {
 			return
 		}
 
-		movie := movie.Movie{
-			ID:        id,
-			CreatedAt: time.Now(),
-			Title:     "Casablanca",
-			Runtime:   102,
-			Genres:    []string{"drama", "romance", "war"},
-			Version:   1,
+		movieEntity, err := app.models.Movies.Get(id)
+		if err != nil {
+			switch {
+			case errors.Is(err, movie.ErrMovieNotFound):
+				app.httpErr.NotFound(w, r, err)
+			default:
+				app.httpErr.InternalServerError(w, r, err)
+			}
+			return
 		}
 
-		err = helpers.WriteJSON(w, http.StatusOK, responseData{Movie: movie}, nil)
-		if err != nil {
+		payload := responseData{Movie: movieEntity}
+		if err := helpers.WriteJSON(w, http.StatusOK, payload, nil); err != nil {
 			app.httpErr.InternalServerError(w, r, err)
 		}
 	})

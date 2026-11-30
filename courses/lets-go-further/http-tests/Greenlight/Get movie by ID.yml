@@ -1,0 +1,16 @@
+info:
+  name: Get movie by ID
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://localhost:4000/v1/movies/1
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
