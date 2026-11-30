@@ -10,7 +10,15 @@ This repo is used to learn how to create a solid JSON RESTful API in Go via Alex
 
 ### Code in development mode
 ```
-go run ./cmd/api -db-dsn="postgres://greenlight_usr:greenlight_pwd@localhost:5432/greenlight_db?sslmode=disable"
+# Start the embedded database
+go run ./cmd/embedded-postgres
+```
+
+```
+# Start the application
+go run \
+  ./cmd/api \
+  -db-dsn="postgres://greenlight_usr:greenlight_pwd@localhost:5432/greenlight_db?sslmode=disable"
 ```
 
 ### Database
@@ -59,8 +67,8 @@ docker exec -it greenlight_container psql -U greenlight_usr -d greenlight_db
 Migrations
 ```
 # Apply migrations UP
-migrate -path=./migrations -database="postgres://greenlight_usr:greenlight_pwd@localhost:5432/greenlight_db?sslmode=disable" up
+migrate -path=./database/migrations -database="postgres://greenlight_usr:greenlight_pwd@localhost:5432/greenlight_db?sslmode=disable" up
 
 # Apply migrations DOWN
-migrate -path=./migrations -database="postgres://greenlight_usr:greenlight_pwd@localhost:5432/greenlight_db?sslmode=disable" down
+migrate -path=./database/migrations -database="postgres://greenlight_usr:greenlight_pwd@localhost:5432/greenlight_db?sslmode=disable" down
 ```

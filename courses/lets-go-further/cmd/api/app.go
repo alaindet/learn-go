@@ -21,7 +21,6 @@ type application struct {
 
 func initApplication(cfg config) *application {
 
-	// Logger
 	logger := initLogger()
 
 	// HTTP Error
