@@ -10,10 +10,10 @@ http:
     type: json
     data: |-
       {
-        "title": "Some movie",
-        "year": 2026,
-        "runtime": "124 mins",
-        "genres": ["comedy", "horror"]
+        "title": "Fight Club",
+        "year": 1999,
+        "runtime": "139 mins",
+        "genres": ["thriller", "action"]
       }
   auth: inherit
 

@@ -13,7 +13,7 @@ type Model struct {
 func (m Model) Insert(movie Movie) (Movie, error) {
 	query := `
 		INSERT INTO movies (title, year, runtime, genres)
-		VALUES ($1, $2, $2, $4)
+		VALUES ($1, $2, $3, $4)
 		RETURNING id, created_at, version
 	`
 

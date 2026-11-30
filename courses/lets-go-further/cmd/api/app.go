@@ -32,7 +32,6 @@ func initApplication(cfg config) *application {
 		logger.Error(err.Error())
 		os.Exit(1)
 	}
-	db.Close()
 	logger.Info("database connection pool established")
 
 	// App
