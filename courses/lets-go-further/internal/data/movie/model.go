@@ -13,6 +13,7 @@ type Model struct {
 
 var (
 	ErrMovieNotFound = errors.New("movie not found")
+	ErrEditConflict  = errors.New("edit conflict")
 )
 
 func (m Model) Insert(movie Movie) (Movie, error) {
@@ -104,7 +105,7 @@ func (m Model) Update(movie Movie) (Movie, error) {
 			genres = $4,
 			version = version + 1
 		WHERE
-			id = $5
+			id = $5 AND version = $6
 		RETURNING
 			version
 	`
@@ -115,12 +116,13 @@ func (m Model) Update(movie Movie) (Movie, error) {
 		movie.Runtime,
 		pq.Array(movie.Genres),
 		movie.ID,
+		movie.Version,
 	}
 
 	err := m.DB.QueryRow(query, args...).Scan(&movie.Version)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return movie, ErrMovieNotFound
+			return movie, ErrEditConflict
 		}
 		return movie, err
 	}

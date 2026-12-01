@@ -62,7 +62,12 @@ func handlePatchMovie(app *application) http.Handler {
 
 		patchedMovie, err := app.models.Movies.Update(movieEntity)
 		if err != nil {
-			app.httpErr.InternalServerError(w, r, err)
+			switch {
+			case errors.Is(err, movie.ErrEditConflict):
+				app.httpErr.Conflict(w, r, err)
+			default:
+				app.httpErr.InternalServerError(w, r, err)
+			}
 			return
 		}
 

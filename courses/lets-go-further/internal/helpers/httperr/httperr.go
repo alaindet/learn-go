@@ -96,3 +96,11 @@ func (e HTTPErr) InternalServerError(
 ) {
 	e.Send(w, r, http.StatusInternalServerError, err)
 }
+
+func (e HTTPErr) Conflict(
+	w http.ResponseWriter,
+	r *http.Request,
+	err error,
+) {
+	e.Send(w, r, http.StatusConflict, err)
+}
