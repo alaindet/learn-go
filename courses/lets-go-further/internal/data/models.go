@@ -4,6 +4,7 @@ import (
 	"app/internal/data/movie"
 	"database/sql"
 	"errors"
+	"time"
 )
 
 var (
@@ -14,8 +15,16 @@ type Models struct {
 	Movies movie.Model
 }
 
-func NewModels(db *sql.DB) Models {
+func NewModels(
+	db *sql.DB,
+	readTimeout time.Duration,
+	writeTimeout time.Duration,
+) Models {
 	return Models{
-		Movies: movie.Model{DB: db},
+		Movies: movie.Model{
+			DB:           db,
+			ReadTimeout:  readTimeout,
+			WriteTimeout: writeTimeout,
+		},
 	}
 }

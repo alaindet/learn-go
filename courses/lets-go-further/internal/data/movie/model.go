@@ -1,14 +1,18 @@
 package movie
 
 import (
+	"context"
 	"database/sql"
 	"errors"
+	"time"
 
 	"github.com/lib/pq"
 )
 
 type Model struct {
-	DB *sql.DB
+	DB           *sql.DB
+	ReadTimeout  time.Duration
+	WriteTimeout time.Duration
 }
 
 var (
@@ -18,22 +22,9 @@ var (
 
 func (m Model) Insert(movie Movie) (Movie, error) {
 	query := `
-		INSERT INTO movies (
-			title,
-			year,
-			runtime,
-			genres
-		)
-		VALUES (
-			$1,
-			$2,
-			$3,
-			$4
-		)
-		RETURNING
-			id,
-			created_at,
-			version
+		INSERT INTO movies (title, year, runtime, genres)
+		VALUES ( $1, $2, $3, $4)
+		RETURNING id, created_at, version
 	`
 
 	args := []any{
@@ -43,7 +34,10 @@ func (m Model) Insert(movie Movie) (Movie, error) {
 		pq.Array(movie.Genres),
 	}
 
-	err := m.DB.QueryRow(query, args...).Scan(
+	ctx, cancel := context.WithTimeout(context.Background(), m.WriteTimeout)
+	defer cancel()
+
+	err := m.DB.QueryRowContext(ctx, query, args...).Scan(
 		&movie.ID,
 		&movie.CreatedAt,
 		&movie.Version,
@@ -61,21 +55,15 @@ func (m Model) Get(id int64) (Movie, error) {
 	}
 
 	query := `
-		SELECT
-			id,
-			created_at,
-			title,
-			year,
-			runtime,
-			genres,
-			version
-		FROM
-			movies
-		WHERE
-			id = $1
+		SELECT id, created_at, title, year, runtime, genres, version
+		FROM movies
+		WHERE id = $1
 	`
 
-	err := m.DB.QueryRow(query, id).Scan(
+	ctx, cancel := context.WithTimeout(context.Background(), m.ReadTimeout)
+	defer cancel()
+
+	err := m.DB.QueryRowContext(ctx, query, id).Scan(
 		&movie.ID,
 		&movie.CreatedAt,
 		&movie.Title,
@@ -98,16 +86,9 @@ func (m Model) Get(id int64) (Movie, error) {
 func (m Model) Update(movie Movie) (Movie, error) {
 	query := `
 		UPDATE movies
-		SET
-			title = $1,
-			year = $2,
-			runtime = $3,
-			genres = $4,
-			version = version + 1
-		WHERE
-			id = $5 AND version = $6
-		RETURNING
-			version
+		SET title = $1, year = $2, runtime = $3, genres = $4, version = version + 1
+		WHERE id = $5 AND version = $6
+		RETURNING version
 	`
 
 	args := []any{
@@ -119,7 +100,10 @@ func (m Model) Update(movie Movie) (Movie, error) {
 		movie.Version,
 	}
 
-	err := m.DB.QueryRow(query, args...).Scan(&movie.Version)
+	ctx, cancel := context.WithTimeout(context.Background(), m.WriteTimeout)
+	defer cancel()
+
+	err := m.DB.QueryRowContext(ctx, query, args...).Scan(&movie.Version)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return movie, ErrEditConflict
@@ -135,8 +119,15 @@ func (m Model) Delete(id int64) error {
 		return ErrMovieNotFound
 	}
 
-	query := `DELETE FROM movies WHERE id = $1`
-	result, err := m.DB.Exec(query, id)
+	query := `
+		DELETE FROM movies
+		WHERE id = $1
+	`
+
+	ctx, cancel := context.WithTimeout(context.Background(), m.WriteTimeout)
+	defer cancel()
+
+	result, err := m.DB.ExecContext(ctx, query, id)
 	if err != nil {
 		return err
 	}
