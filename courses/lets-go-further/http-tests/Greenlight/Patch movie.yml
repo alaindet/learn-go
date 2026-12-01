@@ -1,0 +1,22 @@
+info:
+  name: Patch movie
+  type: http
+  seq: 6
+
+http:
+  method: PATCH
+  url: http://localhost:4000/v1/movies/1
+  body:
+    type: json
+    data: |-
+      {
+        "title": "EDITED",
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

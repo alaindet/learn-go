@@ -15,9 +15,11 @@ func (app *application) routes() http.Handler {
 
 	// Application routes
 	router.Handler(http.MethodGet, "/v1/healthcheck", handleHealthcheck(app))
+
 	router.Handler(http.MethodPost, "/v1/movies", handleCreateMovie(app))
 	router.Handler(http.MethodGet, "/v1/movies/:id", handleGetMovie(app))
 	router.Handler(http.MethodPut, "/v1/movies/:id", handleUpdateMovie(app))
+	router.Handler(http.MethodPatch, "/v1/movies/:id", handlePatchMovie(app))
 	router.Handler(http.MethodDelete, "/v1/movies/:id", handleDeleteMovie(app))
 
 	return app.recoverPanic(router)

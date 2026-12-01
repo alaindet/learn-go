@@ -60,7 +60,7 @@ func handleUpdateMovie(app *application) http.Handler {
 			"movie":   updatedMovie,
 		}
 
-		err = helpers.WriteJSON(w, http.StatusCreated, updatedDto, nil)
+		err = helpers.WriteJSON(w, http.StatusOK, updatedDto, nil)
 		if err != nil {
 			app.httpErr.InternalServerError(w, r, err)
 			return
