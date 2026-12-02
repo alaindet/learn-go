@@ -13,7 +13,7 @@ var (
 	ErrInt64Param = errors.New("invalid int64 parameter")
 )
 
-func ReadInt64Param(r *http.Request, paramName string) (int64, error) {
+func ReadInt64RouteParam(r *http.Request, paramName string) (int64, error) {
 	params := httprouter.ParamsFromContext(r.Context())
 
 	idParam := params.ByName(paramName) // It's an empty string if param is missing
